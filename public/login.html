@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign in | GM University</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="login-page">
+    <main class="login-card">
+        <img class="university-logo" src="gmu-logo.png" alt="GM University logo">
+        <p class="login-kicker">GM UNIVERSITY</p>
+        <h1 id="login-title">Welcome back</h1>
+        <p id="login-description" class="login-description">Sign in to access the Student Academic Record and Performance Management System.</p>
+
+        <form id="login-form">
+            <label for="username">Username</label>
+            <input id="username" name="username" type="text" autocomplete="username" required>
+
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+            <button type="submit">Sign in</button>
+            <p id="login-message" class="login-message" role="alert" aria-live="polite"></p>
+        </form>
+
+        <div id="login-switch" class="login-switch">
+            <span>New to the portal?</span>
+            <button id="show-register" type="button">Create an account</button>
+        </div>
+
+        <form id="register-form" hidden>
+            <label for="new-username">Username</label>
+            <input id="new-username" name="username" type="text" minlength="3" maxlength="32" pattern="[A-Za-z0-9._\-]{3,32}" autocomplete="username" required>
+
+            <label for="new-password">Password</label>
+            <input id="new-password" name="password" type="password" minlength="12" autocomplete="new-password" required>
+
+            <label for="confirm-password">Confirm password</label>
+            <input id="confirm-password" name="confirm-password" type="password" minlength="12" autocomplete="new-password" required>
+
+            <p class="signup-notice">Anyone who creates an account can view all student records.</p>
+            <button type="submit">Create account</button>
+            <p id="register-message" class="login-message" role="alert" aria-live="polite"></p>
+        </form>
+
+        <div id="register-switch" class="login-switch" hidden>
+            <span>Already have an account?</span>
+            <button id="show-login" type="button">Sign in</button>
+        </div>
+
+        <p class="login-footer">GM University · Davanagere</p>
+    </main>
+    <script src="login.js"></script>
+</body>
+
+</html>

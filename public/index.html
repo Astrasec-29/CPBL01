@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#12263a">
+    <title>Student Dashboard | GM University</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="dashboard-page">
+    <div class="dashboard-shell">
+        <aside class="sidebar">
+            <a class="brand" href="#overview" aria-label="GM University dashboard home">
+                <img src="gmu-logo.png" alt="GM University">
+                <span><strong>GM University</strong><small>Student Portal</small></span>
+            </a>
+
+            <p class="sidebar-label">WORKSPACE</p>
+            <nav class="side-nav" aria-label="Dashboard navigation">
+                <a class="nav-link active" href="#overview"><span class="nav-icon">⌂</span>Overview</a>
+                <a class="nav-link" href="#students"><span class="nav-icon">▤</span>Student records</a>
+                <a class="nav-link" href="#add-student"><span class="nav-icon">＋</span>Add a student</a>
+                <a class="nav-link" href="#analytics"><span class="nav-icon">▥</span>Analytics</a>
+                <a class="nav-link" href="#reports"><span class="nav-icon">▧</span>Reports</a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="sidebar-note">
+                    <span class="online-dot"></span>
+                    <span><strong>Academic records</strong><small>Management workspace</small></span>
+                </div>
+                <button id="logout" type="button" class="logout-button"><span>↪</span> Log out</button>
+            </div>
+        </aside>
+
+        <main class="dashboard-main">
+            <header class="topbar">
+                <div class="breadcrumb">Workspace <span>/</span> <strong>Overview</strong></div>
+                <div class="topbar-user">
+                    <span class="user-avatar">GM</span>
+                    <span><strong>Administrator</strong><small>Academic office</small></span>
+                </div>
+            </header>
+
+            <div class="dashboard-content">
+                <section id="overview" class="panel-view">
+                    <div class="welcome-section">
+                    <div>
+                        <p class="eyebrow">STUDENT MANAGEMENT</p>
+                        <h1>Academic dashboard</h1>
+                        <p class="welcome-copy">A clear view of student records and academic performance.</p>
+                    </div>
+                    <a class="primary-link" href="#add-student"><span>＋</span> Add student</a>
+                    </div>
+
+                    <section class="summary-grid" aria-label="Student summary">
+                        <article class="summary-card">
+                            <span class="summary-icon icon-blue">▤</span>
+                            <div><p>Total students</p><strong id="total-students">—</strong><small>In the records</small></div>
+                            <span class="summary-accent accent-blue"></span>
+                        </article>
+                        <article class="summary-card">
+                            <span class="summary-icon icon-green">✓</span>
+                            <div><p>Passing students</p><strong id="passing-students">—</strong><small>Current records</small></div>
+                            <span class="summary-accent accent-green"></span>
+                        </article>
+                        <article class="summary-card">
+                            <span class="summary-icon icon-amber">↗</span>
+                            <div><p>Class average</p><strong id="class-average">—</strong><small>Average marks</small></div>
+                            <span class="summary-accent accent-amber"></span>
+                        </article>
+                        <article class="summary-card">
+                            <span class="summary-icon icon-violet">!</span>
+                            <div><p>Needs attention</p><strong id="failing-students">—</strong><small>Students below pass</small></div>
+                            <span class="summary-accent accent-violet"></span>
+                        </article>
+                    </section>
+                </section>
+
+                <section id="students" class="content-card records-card panel-view" hidden>
+                    <div class="section-heading">
+                        <div><p class="eyebrow">DIRECTORY</p><h2>Student records</h2><p class="section-description">Search the directory or review every student record.</p></div>
+                        <button id="show-all" type="button" class="secondary-button">↻ <span>Refresh records</span></button>
+                    </div>
+                    <form id="search-form" class="search-bar">
+                        <label class="sr-only" for="search-type">Search by</label>
+                        <select id="search-type">
+                            <option value="usn">USN</option>
+                            <option value="name">Name</option>
+                        </select>
+                        <label class="sr-only" for="search-text">Search student records</label>
+                        <input type="text" id="search-text" placeholder="Search by USN or name" required>
+                        <button type="submit" class="primary-button">Search records</button>
+                    </form>
+                    <p id="message" role="status" aria-live="polite"></p>
+                    <div id="result" class="table-wrap">
+                        <div class="empty-state">Your student records will appear here.</div>
+                    </div>
+                </section>
+
+                <section id="add-student" class="content-card add-card panel-view" hidden>
+                    <div class="section-heading">
+                        <div><p class="eyebrow">RECORD ENTRY</p><h2>Add a student</h2><p class="section-description">Enter student details and marks for all five subjects.</p></div>
+                        <span class="section-badge">NEW RECORD</span>
+                    </div>
+                    <form id="add-form">
+                        <div class="student-details-grid">
+                            <label for="usn">USN <span>Exactly 11 letters and numbers</span>
+                                <input type="text" id="usn" name="usn" minlength="11" maxlength="11" pattern="[A-Za-z0-9]{11}" title="Enter exactly 11 letters and numbers" placeholder="e.g. 1GM23CS001" autocapitalize="characters" spellcheck="false" required>
+                            </label>
+                            <label>Student name
+                                <input type="text" id="name" placeholder="Enter full name" required>
+                            </label>
+                        </div>
+                        <p class="form-subheading">Subject marks <span>Enter a score from 0 to 100</span></p>
+                        <div class="marks">
+                            <label>Maths<input type="number" class="mark" min="0" max="100" placeholder="0–100" required></label>
+                            <label>Physics<input type="number" class="mark" min="0" max="100" placeholder="0–100" required></label>
+                            <label>Chemistry<input type="number" class="mark" min="0" max="100" placeholder="0–100" required></label>
+                            <label>C Prog<input type="number" class="mark" min="0" max="100" placeholder="0–100" required></label>
+                            <label>English<input type="number" class="mark" min="0" max="100" placeholder="0–100" required></label>
+                        </div>
+                        <div class="form-actions"><span>All fields are required.</span><button type="submit" class="primary-button">＋ Add student record</button></div>
+                    </form>
+                </section>
+
+                <section id="analytics" class="content-card analytics-card panel-view" hidden>
+                    <div class="section-heading">
+                        <div><p class="eyebrow">PERFORMANCE INSIGHTS</p><h2>Academic analytics</h2><p class="section-description">Explore class results and subject performance.</p></div>
+                        <button id="show-stats" type="button" class="secondary-button">View statistics</button>
+                    </div>
+                    <div class="stats-graphs">
+                        <div class="chart-box"><h3>Student performance</h3><canvas id="performanceChart"></canvas></div>
+                        <div class="chart-box"><h3>Average by subject</h3><canvas id="subjectChart"></canvas></div>
+                        <div class="chart-box"><h3>Pass and fail</h3><canvas id="passFailChart"></canvas></div>
+                        <div class="chart-box"><h3>Top five students</h3><canvas id="topStudentsChart"></canvas></div>
+                    </div>
+                    <div id="stats-result" aria-live="polite"></div>
+                </section>
+
+                <section id="reports" class="content-card reports-card panel-view" hidden>
+                    <div class="section-heading">
+                        <div><p class="eyebrow">INDIVIDUAL PERFORMANCE</p><h2>Student reports</h2><p class="section-description">Search by USN or name to view a student's subject marks and academic summary.</p></div>
+                    </div>
+                    <form id="report-search-form" class="search-bar">
+                        <label class="sr-only" for="report-search-type">Search by</label>
+                        <select id="report-search-type">
+                            <option value="usn">USN</option>
+                            <option value="name">Name</option>
+                        </select>
+                        <label class="sr-only" for="report-search-text">Search student reports</label>
+                        <input type="text" id="report-search-text" placeholder="Enter a student's USN or name" required>
+                        <button type="submit" class="primary-button">Find report</button>
+                    </form>
+                    <p id="report-message" class="report-message" role="status" aria-live="polite">Search for a student to view their report.</p>
+                    <div id="report-result" class="report-results" aria-live="polite"></div>
+                </section>
+
+                <footer class="dashboard-footer">GM University <span>·</span> Student Academic Record Management</footer>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
