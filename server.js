@@ -52,6 +52,10 @@ const PORT = Number(process.env.PORT) || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const BACKEND = path.join(__dirname, 'backend.exe');
 const USER_STORE = path.join(__dirname, 'users.json');
+const SECTION_DATA_FILES = {
+    CY1A: path.join(__dirname, 'students.txt'),
+    IY1A: path.join(__dirname, 'students_IY1A.txt')
+};
 const USERNAME_PATTERN = /^[a-z0-9._-]{3,32}$/;
 const scrypt = promisify(crypto.scrypt);
 
@@ -197,7 +201,7 @@ async function matchesRegisteredPassword(candidate, user) {
 }
 
 // Run C backend
-function runBackend(args) {
+function runBackend(args, dataFile) {
     return new Promise((resolve, reject) => {
 
         if (!fs.existsSync(BACKEND)) {
@@ -209,7 +213,12 @@ function runBackend(args) {
         execFile(
             BACKEND,
             args,
-            { cwd: __dirname },
+            {
+                cwd: __dirname,
+                env: Object.assign({}, process.env, {
+                    STUDENT_DATA_FILE: dataFile
+                })
+            },
             (error, stdout, stderr) => {
 
                 const lines = (stdout || '')
@@ -226,6 +235,20 @@ function runBackend(args) {
             }
         );
     });
+}
+
+function getSection(url, body) {
+    const requestedSection = body && body.section
+        ? String(body.section)
+        : url.searchParams.get('section') || 'CY1A';
+
+    if (!Object.prototype.hasOwnProperty.call(SECTION_DATA_FILES, requestedSection)) {
+        return null;
+    }
+
+    return {
+        dataFile: SECTION_DATA_FILES[requestedSection]
+    };
 }
 
 // Check backend errors
@@ -415,8 +438,15 @@ async function handleApi(req, res, url) {
             req.method === 'GET' &&
             url.pathname === '/api/students'
         ) {
+            const section = getSection(url);
 
-            const lines = await runBackend(['list']);
+            if (!section) {
+                return sendJson(res, 400, {
+                    error: 'Section must be CY1A or IY1A.'
+                });
+            }
+
+            const lines = await runBackend(['list'], section.dataFile);
 
             return sendJson(res, 200, {
                 lines
@@ -430,6 +460,13 @@ async function handleApi(req, res, url) {
         ) {
 
             const body = await readBody(req);
+            const section = getSection(url, body);
+
+            if (!section) {
+                return sendJson(res, 400, {
+                    error: 'Section must be CY1A or IY1A.'
+                });
+            }
 
             const marks = Array.isArray(body.marks)
                 ? body.marks.map(String)
@@ -449,7 +486,7 @@ async function handleApi(req, res, url) {
                 ...marks
             ];
 
-            const lines = await runBackend(args);
+            const lines = await runBackend(args, section.dataFile);
 
             if (hasBackendError(lines)) {
                 return sendJson(res, 400, {
@@ -473,16 +510,24 @@ async function handleApi(req, res, url) {
             deleteMatch
         ) {
             const usn = deleteMatch[1];
+            const section = getSection(url);
+
+            if (!section) {
+                return sendJson(res, 400, {
+                    error: 'Section must be CY1A or IY1A.'
+                });
+            }
+
             if (!/^[A-Za-z0-9]{11}$/.test(usn)) {
                 return sendJson(res, 400, {
                     error: 'USN must be exactly 11 letters and numbers.'
                 });
             }
 
-            const lines = await runBackend([
-                'delete',
-                usn.toUpperCase()
-            ]);
+            const lines = await runBackend(
+                ['delete', usn.toUpperCase()],
+                section.dataFile
+            );
 
             if (hasBackendError(lines)) {
                 return sendJson(res, 400, {
@@ -503,6 +548,13 @@ async function handleApi(req, res, url) {
             req.method === 'GET' &&
             url.pathname === '/api/search'
         ) {
+            const section = getSection(url);
+
+            if (!section) {
+                return sendJson(res, 400, {
+                    error: 'Section must be CY1A or IY1A.'
+                });
+            }
 
             const command =
                 url.searchParams.get('type') === 'name'
@@ -511,10 +563,10 @@ async function handleApi(req, res, url) {
 
             const query = url.searchParams.get('q') || '';
 
-            const lines = await runBackend([
-                command,
-                query
-            ]);
+            const lines = await runBackend(
+                [command, query],
+                section.dataFile
+            );
 
             return sendJson(res, 200, {
                 lines
@@ -526,8 +578,15 @@ async function handleApi(req, res, url) {
             req.method === 'GET' &&
             url.pathname === '/api/stats'
         ) {
+            const section = getSection(url);
 
-            const lines = await runBackend(['stats']);
+            if (!section) {
+                return sendJson(res, 400, {
+                    error: 'Section must be CY1A or IY1A.'
+                });
+            }
+
+            const lines = await runBackend(['stats'], section.dataFile);
 
             return sendJson(res, 200, {
                 lines

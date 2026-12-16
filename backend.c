@@ -11,6 +11,8 @@
 #define PASS_MARK 35
 #define DATA_FILE "students.txt"
 
+static const char *data_file = DATA_FILE;
+
 static const char *subject_name[SUBJECTS] = {
     "Maths", "Physics", "Chemistry", "C Prog", "English"
 };
@@ -140,7 +142,7 @@ static int contains_ci(const char *text, const char *key)
 
 static void load(void)
 {
-    FILE *f = fopen(DATA_FILE, "r");
+    FILE *f = fopen(data_file, "r");
     char line[256];
 
     if (f == NULL)
@@ -187,7 +189,7 @@ static void load(void)
 
 static int save(void)
 {
-    FILE *f = fopen(DATA_FILE, "w");
+    FILE *f = fopen(data_file, "w");
 
     if (f == NULL)
         return 0;
@@ -482,6 +484,11 @@ static void cmd_stats(void)
 
 int main(int argc, char *argv[])
 {
+    const char *configured_data_file = getenv("STUDENT_DATA_FILE");
+
+    if (configured_data_file != NULL && configured_data_file[0] != '\0')
+        data_file = configured_data_file;
+
     if (argc < 2) {
         printf("ERROR|No command given\n");
         return 0;

@@ -2,6 +2,11 @@ const SUBJECTS = ['Maths', 'Physics', 'Chemistry', 'C Prog', 'English'];
 
 const message = document.getElementById('message');
 const result = document.getElementById('result');
+const sectionSelect = document.getElementById('section-select');
+
+function getSection() {
+  return sectionSelect.value;
+}
 
 document.getElementById('logout').addEventListener('click', async () => {
   try {
@@ -488,7 +493,8 @@ document.getElementById('add-form')
         body: JSON.stringify({
           usn: document.getElementById('usn').value,
           name: document.getElementById('name').value,
-          marks: marks
+          marks: marks,
+          section: getSection()
         })
       });
 
@@ -512,7 +518,9 @@ document.getElementById('show-all')
 
     try {
 
-      const lines = await request('/api/students');
+      const lines = await request(
+        `/api/students?section=${encodeURIComponent(getSection())}`
+      );
 
       updateSummary(lines);
       renderTable(lines);
@@ -540,7 +548,7 @@ document.getElementById('search-form')
     try {
 
       const lines = await request(
-        `/api/search?type=${encodeURIComponent(type)}&q=${encodeURIComponent(text)}`
+        `/api/search?type=${encodeURIComponent(type)}&q=${encodeURIComponent(text)}&section=${encodeURIComponent(getSection())}`
       );
 
       renderTable(lines);
@@ -562,7 +570,9 @@ document.getElementById('show-stats')
 
     try {
 
-      const lines = await request('/api/stats');
+      const lines = await request(
+        `/api/stats?section=${encodeURIComponent(getSection())}`
+      );
 
       renderStats(lines);
 
@@ -596,7 +606,7 @@ document.getElementById('report-search-form')
 
     try {
       const lines = await request(
-        `/api/search?type=${encodeURIComponent(type)}&q=${encodeURIComponent(text)}`
+        `/api/search?type=${encodeURIComponent(type)}&q=${encodeURIComponent(text)}&section=${encodeURIComponent(getSection())}`
       );
       const count = renderStudentReports(lines);
       reportMessage.textContent = count
@@ -635,7 +645,7 @@ result.addEventListener('click', async event => {
 
     // Send DELETE request to server
     await request(
-      `/api/students/${encodeURIComponent(usn)}`,
+      `/api/students/${encodeURIComponent(usn)}?section=${encodeURIComponent(getSection())}`,
       {
         method: 'DELETE'
       }
@@ -711,4 +721,15 @@ document.addEventListener('DOMContentLoaded', () => {
   showPanel(window.location.hash.slice(1) || 'overview');
   document.getElementById('show-all').click();
 
+});
+
+sectionSelect.addEventListener('change', () => {
+  document.getElementById('search-text').value = '';
+  document.getElementById('report-search-text').value = '';
+  document.getElementById('report-result').innerHTML = '';
+  document.getElementById('report-message').textContent =
+    'Search for a student to view their report.';
+  document.getElementById('report-message').className = 'report-message';
+  document.getElementById('stats-result').innerHTML = '';
+  document.getElementById('show-all').click();
 });
